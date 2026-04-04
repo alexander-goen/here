@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-brown: #5D4037; /* Cokelat Stabil */
-            --accent-red: #D32F2F; /* Pin Merah / Detak Jantung */
+            --primary-brown: #5D4037; 
+            --accent-red: #D32F2F; 
             --secondary-teal: #00C49A;
             --dark: #2C2C2C;
             --light-tan: #F9F7F2;
@@ -30,7 +30,7 @@
         .hero { padding: 100px 0 60px; background: linear-gradient(180deg, var(--light-tan) 0%, #fff 100%); }
         .hero h1 { font-size: 3.8rem; line-height: 1.1; margin-bottom: 25px; color: var(--primary-brown); }
 
-        /* PHILOSOPHY SECTION (NEW) */
+        /* PHILOSOPHY SECTION */
         .philosophy { padding: 80px 0; background: var(--white); }
         .philosophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
         .philosophy-text h2 { color: var(--primary-brown); font-size: 2.2rem; margin-bottom: 20px; line-height: 1.3; }
@@ -63,6 +63,53 @@
         .m-content { padding: 30px; background: var(--light-tan); border-radius: 20px; }
         .m-date { font-weight: 800; color: var(--accent-red); display: block; margin-bottom: 10px; }
 
+        /* FOOTER & MODAL STYLES */
+        footer { padding: 60px 0; background: #1A1A1A; color: #888; border-top: 1px solid #333; }
+        .footer-links { margin-top: 25px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .footer-links a { color: #aaa; text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.3s; padding: 8px 16px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+        .footer-links a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+        .footer-links a.danger { color: #ff5252; border: 1px solid rgba(255, 82, 82, 0.3); background: transparent; }
+        .footer-links a.danger:hover { background: rgba(255, 82, 82, 0.1); color: #ff1744; }
+
+        .btn-admin { padding: 10px 20px; border: 2px solid var(--primary-brown); border-radius: 12px; text-decoration: none; color: var(--primary-brown); font-weight: 700; font-size: 14px; transition: 0.3s; }
+        .btn-admin:hover { background: var(--primary-brown); color: white; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 35px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 450px;
+            text-align: left;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .close-modal {
+            position: absolute;
+            right: 25px; top: 20px;
+            font-size: 28px; cursor: pointer; color: #aaa; transition: 0.2s;
+        }
+        .close-modal:hover { color: var(--dark); }
+        .btn-delete {
+            display: block; width: 100%;
+            padding: 16px; margin-top: 25px;
+            background: var(--accent-red);
+            color: white; border: none;
+            border-radius: 14px; font-weight: 700; font-size: 15px;
+            text-decoration: none; text-align: center; cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-delete:hover { background: #b71c1c; transform: translateY(-2px); }
+
         @media (max-width: 768px) {
             .hero h1 { font-size: 2.5rem; }
             .philosophy-grid { grid-template-columns: 1fr; }
@@ -70,11 +117,8 @@
             .milestone-item { width: 100%; padding-left: 70px; text-align: left; }
             .milestone-item::after { left: 22px; }
             .right { left: 0; }
+            .modal-content { margin: 20% auto; }
         }
-
-        footer { padding: 60px 0; background: #1A1A1A; color: #888; border-top: 1px solid #333; }
-        .btn-admin { padding: 10px 20px; border: 2px solid var(--primary-brown); border-radius: 12px; text-decoration: none; color: var(--primary-brown); font-weight: 700; font-size: 14px; transition: 0.3s; }
-        .btn-admin:hover { background: var(--primary-brown); color: white; }
     </style>
 </head>
 <body>
@@ -194,11 +238,56 @@
 
     <footer class="text-center">
         <div class="container">
-            <p style="color: #fff; margin-bottom: 10px; font-weight: 700;">Goen Technologia</p>
-            <p>Co-founded by Taufik Ramadhan & Team.</p>
-            <p style="font-size: 12px; margin-top: 20px;">© 2026 HOUI - Every journey has a guide.</p>
+            <p style="color: #fff; margin-bottom: 10px; font-weight: 700; font-size: 1.2rem;">Goen Technologia</p>
+            <p style="font-size: 14px;">Co-founded by Taufik Ramadhan & Team.</p>
+            
+            <div class="footer-links">
+                <a href="privacy.html"><i class="fas fa-shield-alt"></i> Kebijakan Privasi</a>
+                <a href="javascript:void(0)" onclick="openModal()" class="danger"><i class="fas fa-user-times"></i> Hapus Akun & Data</a>
+            </div>
+
+            <p style="font-size: 12px; margin-top: 30px; opacity: 0.6;">© 2026 HOUI - Every journey has a guide.</p>
         </div>
     </footer>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 style="color: var(--primary-brown); margin-bottom: 15px; font-weight: 800;">Hapus Akun Houi</h2>
+            <p style="font-size: 14px; color: #555; margin-bottom: 15px; line-height: 1.6;">
+                Sesuai dengan kebijakan privasi kami, Anda memiliki hak penuh atas data Anda. Menghapus akun akan mengakibatkan:
+            </p>
+            <ul style="font-size: 13.5px; color: #444; padding-left: 20px; margin-bottom: 25px; line-height: 1.7;">
+                <li>Penghapusan permanen data Profil & Nama Pengguna.</li>
+                <li>Seluruh <b>Jejak (Trails)</b> dan <b>Pin lokasi</b> akan ditarik dari peta global.</li>
+                <li>Data reputasi GenRank akan direset dan tidak dapat dipulihkan.</li>
+            </ul>
+            <p style="font-size: 13px; font-weight: 600; color: var(--dark); text-align: center;">
+                Lanjutkan penghapusan dengan mengirimkan permintaan resmi kepada tim kami:
+            </p>
+            <a href="mailto:admin@houihub.com?subject=Permintaan Penghapusan Akun Houi&body=Halo Tim Houi,%0D%0A%0D%0ASaya ingin mengajukan penghapusan akun dan data saya secara permanen.%0D%0A%0D%0AEmail Terdaftar: [Tulis Email Anda]%0D%0AUsername: [Tulis Username Anda]%0D%0A%0D%0ATerima kasih." class="btn-delete">
+                <i class="fas fa-envelope" style="margin-right: 8px;"></i> Kirim Permintaan via Email
+            </a>
+            <p style="font-size: 11.5px; color: #888; margin-top: 15px; text-align: center;">
+                Proses verifikasi dan penghapusan data membutuhkan waktu maksimal 1x24 jam kerja.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById("deleteModal").style.display = "block";
+        }
+        function closeModal() {
+            document.getElementById("deleteModal").style.display = "none";
+        }
+        window.onclick = function(event) {
+            let modal = document.getElementById("deleteModal");
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
 
 </body>
 </html>
